@@ -1,0 +1,30 @@
+=== Q4: File Access and I/O Investigation ===
+
+1) Open Files Identified
+Command: lsof -p $$
+Output: Shows bash's open files including cwd (current directory), shared libraries (libc.so.6, ld-linux...), locale files, and the terminal device /dev/pts/0 on FDs 0, 1, 2, 255.
+Observation: lsof reveals every file resource the running shell process currently has open, useful for diagnosing which files an application is actively using.
+
+2) File Descriptor Observations
+Command: ls -l /proc/$$/fd
+Output:
+0 -> /dev/pts/0
+1 -> /dev/pts/0
+2 -> /dev/pts/0
+255 -> /dev/pts/0
+Observation: File descriptors 0, 1, and 2 are the standard stdin, stdout, and stderr streams, all connected to the terminal (pts/0) by default. FD 255 is an internal bash bookkeeping descriptor.
+
+3) Output Redirection and Error Redirection
+Command: echo "This is normal output" > out.txt
+Command: ls nonexistentfile123 2> err.txt
+Output (out.txt): This is normal output
+Output (err.txt): ls: cannot access 'nonexistentfile123': No such file or directory
+Observation: The > operator redirected normal stdout into out.txt, while 2> redirected only the stderr error message into err.txt, proving stdout and stderr are separate streams that can be captured independently.
+
+4) Resource Limits Observed
+Command: ulimit -a
+Output (key values): open files = 10240, core file size = 0, max locked memory = 65536 KB, pending signals = 15007
+Observation: These limits cap how many files a process can open at once and other resource usage. If an application is failing to log properly, hitting the open-files limit (10240 here) could be a root cause worth checking.
+
+5) Explanation: How Linux Manages File I/O
+Every process is given file descriptors (small integers) that act as handles to open files, sockets, or devices, starting with 0 (stdin), 1 (stdout), and 2 (stderr). The kernel tracks these in the /proc/[pid]/fd directory. Redirection operators (>, >>, 2>, 2>&1) let the shell reroute these streams to files instead of the terminal, without changing the program itself. Resource limits (ulimit) prevent a single process from exhausting system-wide file handles, which is critical for diagnosing logging or I/O failures in applications.

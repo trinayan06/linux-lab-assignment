@@ -1,0 +1,30 @@
+=== Q3: File System and Link Analysis ===
+
+1) Inode Numbers of All Files
+Command: ls -li original.txt hardlink.txt symlink.txt
+Output:
+41993 -rw-r--r-- 2 trinayan trinayan 34 Jul 3 04:33 hardlink.txt
+41993 -rw-r--r-- 2 trinayan trinayan 34 Jul 3 04:33 original.txt
+41994 lrwxrwxrwx 1 trinayan trinayan 12 Jul 3 04:33 symlink.txt -> original.txt
+Observation: original.txt and hardlink.txt share the exact same inode number (41993), while symlink.txt has a completely different inode (41994).
+
+2) Hard Link vs Symbolic Link Comparison
+Observation: A hard link points directly to the same inode/data blocks as the original file, so it is essentially a second name for the same file, and the Links count shows 2. A symbolic link is a separate small file (only 12 bytes) that just stores the text path "original.txt" as a reference, shown by the type "symbolic link" and the -> arrow in ls output.
+
+3) Effect of Deleting the Original File
+Command: rm original.txt, then cat hardlink.txt, cat symlink.txt
+Output:
+hardlink.txt -> "This is the original file content" (still works)
+symlink.txt -> "cat: symlink.txt: No such file or directory" (broken)
+Observation: Deleting original.txt did not delete the actual data, because hardlink.txt still points to the same inode, so the content remains accessible. However symlink.txt broke immediately because it only stored a path reference to a filename that no longer exists (a "dangling" symlink).
+
+4) Metadata Collected
+Command: stat original.txt, stat hardlink.txt, stat symlink.txt
+Output: stat confirmed matching Inode 41993 and Links: 2 for original.txt and hardlink.txt, and a different Inode 41994, Links: 1, type "symbolic link" for symlink.txt.
+Observation: stat metadata further confirms the inode-sharing behavior of hard links versus the independent, path-based nature of symbolic links.
+
+5) Conclusions
+- Hard links share the same inode as the original file and survive deletion of the original, since Linux only frees the actual data when the link count reaches zero.
+- Symbolic links are independent files storing a path string, and break ("dangling link") if the target is deleted or moved.
+- Hard links cannot span across different filesystems/partitions, while symbolic links can point anywhere, including across filesystems.
+- This experiment shows why understanding link types matters: accidentally deleting a file with only a symlink pointing to it fully destroys the data, while a hard link provides a safety net.

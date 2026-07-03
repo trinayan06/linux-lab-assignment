@@ -1,0 +1,41 @@
+=== Q5: Storage Health Assessment and Documentation ===
+
+1) Available Storage Devices
+Command: lsblk
+Output:
+sda   356.9M  disk
+sdb   159.4M  disk
+sdc   1G      disk [SWAP]
+sdd   1T      disk  mounted at /
+Observation: The system shows 4 block devices. sdd is the main 1TB disk mounted at root, sdc is a 1GB swap partition used for virtual memory, and sda/sdb are smaller auxiliary disks.
+
+2) Mounted File Systems
+Command: df -h
+Output (key mounts):
+/dev/sdd     1007G   1.3G used   955G avail   1% used   mounted at /
+C:\          276G    246G used   30G avail    90% used  mounted at /mnt/c
+D:\          200G    19G used    182G avail   10% used  mounted at /mnt/d
+drivers      276G    246G used   30G avail    90% used  mounted at /usr/lib/wsl/drivers
+Observation: The main Linux filesystem (/) has plenty of free space at only 1% used. However the Windows C: drive (shared into WSL) is at 90% usage, which is a concern since WSL relies on it for driver access.
+
+3) Disk Usage Statistics
+Command: du -sh ~
+Output: 172K   /home/trinayan
+Observation: My home directory currently uses only 172KB, showing minimal usage since this is a fresh WSL setup with only the lab assignment files created so far.
+
+4) Inode Utilization
+Command: df -i
+Output (key filesystems):
+/dev/sdd     67108864 inodes total   44957 used   67063907 free   1% used
+C:\          999 inodes  -999001 used  1000000 free  (Windows NTFS does not track inodes the same way)
+Observation: The main Linux filesystem has abundant free inodes (over 67 million available), so there is no risk of running out of file-creation capacity in the near future.
+
+5) Storage Health Observations
+The primary Linux filesystem (/dev/sdd) is very healthy, with only 1% space used and 1% inode usage. The Windows C: drive shared into WSL is at 90% usage, which is the main point of concern for this system, since WSL depends on that drive for driver files.
+
+6) Recommendations for Improving Storage Utilization
+- Free up space on the Windows C: drive since it is at 90% capacity, to avoid future WSL driver or performance issues.
+- Regularly clear temporary files and package caches (e.g. apt-get clean) on the Linux side.
+- Monitor inode usage periodically, though it is currently very low risk on this system.
+- Before deploying a new application server, ensure its dedicated storage volume has similar headroom to /dev/sdd (currently 955GB free).
+- Consider separate partitions/mounts for logs and application data to isolate growth and make monitoring easier.

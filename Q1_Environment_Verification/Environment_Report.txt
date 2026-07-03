@@ -1,0 +1,28 @@
+=== Q1: Linux Environment Verification ===
+
+1) Username and Groups
+Command: whoami, id, groups
+Output: trinayan
+uid=1000(trinayan) gid=1000(trinayan) groups=1000(trinayan),4(adm),24(cdrom),27(sudo),...
+trinayan adm cdrom sudo dip plugdev users
+Observation: whoami confirms my login identity. id shows my numeric UID/GID and all groups I belong to (including sudo, which gives admin privileges). groups lists the same group names in readable form.
+
+2) Current Shell
+Command: echo $SHELL
+Output: /bin/bash
+Observation: This confirms Bash is my default login shell, which determines the command syntax and scripting features available to me.
+
+3) Current Working Directory
+Command: pwd
+Output: /home/trinayan/linux-lab-assignment/Q1_Environment_Verification
+Observation: pwd prints the absolute path of where I currently am in the filesystem, useful for confirming location before running further commands.
+
+4) Files and Directories in Workspace
+Command: ls -la
+Output: drwxr-xr-x entries for . , .. and screenshots
+Observation: ls -la lists all files/folders including hidden ones (starting with .). Here it shows the current directory, parent directory, and the screenshots subfolder I created.
+
+5) Network Connectivity
+Command: ping -c 4 google.com
+Output: 4 packets transmitted, 2 received, 50% packet loss, rtt avg 110.792 ms
+Observation: Ping confirms the machine can reach google.com over the internet. Some packet loss appeared, which can happen due to Wi-Fi conditions, but successful replies confirm connectivity is working.
